@@ -1,0 +1,262 @@
+{
+ "categories": [
+  {
+   "id": "breads",
+   "name": "Breads and Buns",
+   "order": 1
+  },
+  {
+   "id": "cakes",
+   "name": "Cakes",
+   "order": 2
+  },
+  {
+   "id": "pastries",
+   "name": "Pastries and Desserts",
+   "order": 3
+  },
+  {
+   "id": "snacks",
+   "name": "Savoury Snacks",
+   "order": 4
+  },
+  {
+   "id": "meals",
+   "name": "Meals",
+   "order": 5
+  },
+  {
+   "id": "drinks",
+   "name": "Drinks",
+   "order": 6
+  },
+  {
+   "id": "deals",
+   "name": "Deals and Combos",
+   "order": 7
+  }
+ ],
+ "items": [
+  {
+   "id": "bread-milk-001",
+   "name": "Milk Bread",
+   "category": "breads",
+   "description": "Soft, golden and baked fresh each morning.",
+   "price": 220,
+   "serving": "1 loaf",
+   "image": "pix:bread",
+   "alt": "Milk bread loaf",
+   "tags": [
+    "bestseller",
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "bread-bun-002",
+   "name": "Dinner Buns",
+   "category": "breads",
+   "description": "Warm, buttery buns for the table.",
+   "price": 180,
+   "serving": "Pack of 6",
+   "image": "",
+   "alt": "Dinner buns",
+   "tags": [
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "cake-choc-001",
+   "name": "Chocolate Truffle Cake",
+   "category": "cakes",
+   "description": "Rich chocolate sponge with dark ganache.",
+   "price": 1800,
+   "priceFrom": true,
+   "serving": "Serves 4 to 6 (1 lb)",
+   "image": "pix:cake",
+   "alt": "Chocolate truffle cake",
+   "tags": [
+    "bestseller"
+   ],
+   "available": true,
+   "soldOut": false,
+   "options": [
+    {
+     "id": "size",
+     "label": "Size",
+     "choices": [
+      {
+       "id": "1lb",
+       "label": "1 lb",
+       "priceDelta": 0
+      },
+      {
+       "id": "2lb",
+       "label": "2 lb",
+       "priceDelta": 1700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cake-van-002",
+   "name": "Vanilla Cream Cake",
+   "category": "cakes",
+   "description": "Light vanilla sponge with fresh cream.",
+   "price": 1500,
+   "priceFrom": true,
+   "serving": "Serves 4 to 6 (1 lb)",
+   "image": "",
+   "alt": "Vanilla cream cake",
+   "tags": [
+    "eggless"
+   ],
+   "available": true,
+   "soldOut": false,
+   "options": [
+    {
+     "id": "size",
+     "label": "Size",
+     "choices": [
+      {
+       "id": "1lb",
+       "label": "1 lb",
+       "priceDelta": 0
+      },
+      {
+       "id": "2lb",
+       "label": "2 lb",
+       "priceDelta": 1400
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "past-brown-001",
+   "name": "Walnut Brownie",
+   "category": "pastries",
+   "description": "Fudgy, dark and full of walnuts.",
+   "price": 150,
+   "serving": "1 piece",
+   "image": "",
+   "alt": "Walnut brownie",
+   "tags": [
+    "new",
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "past-donut-002",
+   "name": "Glazed Donut",
+   "category": "pastries",
+   "description": "Soft ring with a crisp sugar glaze.",
+   "price": 120,
+   "serving": "1 piece",
+   "image": "",
+   "alt": "Glazed donut",
+   "tags": [
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "snack-patty-001",
+   "name": "Chicken Patty",
+   "category": "snacks",
+   "description": "Flaky pastry with a spiced chicken filling.",
+   "price": 200,
+   "serving": "1 piece",
+   "image": "pix:pastry",
+   "alt": "Chicken patty",
+   "tags": [
+    "bestseller",
+    "spicy"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "snack-samosa-002",
+   "name": "Veg Samosa",
+   "category": "snacks",
+   "description": "Crisp and golden with a potato filling.",
+   "price": 100,
+   "serving": "Pack of 2",
+   "image": "",
+   "alt": "Vegetable samosas",
+   "tags": [
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "meal-burger-001",
+   "name": "Zinger Burger",
+   "category": "meals",
+   "description": "Crunchy chicken fillet with sauce and lettuce.",
+   "price": 450,
+   "serving": "1 burger",
+   "image": "",
+   "alt": "Zinger burger",
+   "tags": [
+    "spicy"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "drink-tea-001",
+   "name": "Karak Chai",
+   "category": "drinks",
+   "description": "Strong, milky and slow brewed.",
+   "price": 120,
+   "serving": "1 cup",
+   "image": "",
+   "alt": "Karak chai",
+   "tags": [
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": false
+  },
+  {
+   "id": "drink-shake-002",
+   "name": "Mango Shake",
+   "category": "drinks",
+   "description": "Thick, cold and made from ripe mangoes.",
+   "price": 280,
+   "serving": "1 glass",
+   "image": "",
+   "alt": "Mango shake",
+   "tags": [
+    "vegetarian"
+   ],
+   "available": true,
+   "soldOut": true
+  },
+  {
+   "id": "deal-tea-001",
+   "name": "Tea-Time Combo",
+   "category": "deals",
+   "description": "Two chai and two brownies.",
+   "price": 850,
+   "serving": "For 2",
+   "image": "pix:brownie",
+   "alt": "Tea-time combo",
+   "tags": [
+    "bestseller"
+   ],
+   "available": true,
+   "soldOut": false
+  }
+ ]
+}

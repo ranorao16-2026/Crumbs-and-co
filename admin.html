@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Crumb &amp; Co.</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui,'Segoe UI',Roboto,sans-serif;background:#FFF6E9;color:#2B2623}
+header{background:#6F3A21;color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header h1{font-size:1.1rem;margin:0 auto 0 0}
+button,select,input,textarea{font:inherit;padding:6px 10px;border:1px solid #cdbba4;border-radius:8px;background:#fff;color:inherit}
+button{cursor:pointer;background:#8B4A2B;color:#fff;border-color:#8B4A2B}button.alt{background:#fff;color:#8B4A2B}button.on{background:#E8A33D;color:#2B2623;border-color:#E8A33D}
+main{padding:16px;max-width:1300px;margin:auto;overflow-x:auto}.box{background:#fff;border-radius:12px;padding:16px;max-width:360px;margin:60px auto;display:grid;gap:10px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #eadfcf;padding:6px 8px;text-align:left;vertical-align:top}th{background:#8B4A2B;color:#fff}
+.er{color:#C2452D}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.sm{font-size:.85rem;color:#6B615B}pre{margin:0;white-space:pre-wrap;font:inherit}
+.add{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));background:#fff;padding:12px;border-radius:12px;margin-top:16px}[hidden]{display:none!important}
+</style></head><body>
+<div id="login" class="box"><h1>Admin login</h1><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Log in</button><div id="le" class="er"></div></div>
+<div id="panel" hidden><header><h1>Crumb &amp; Co. Admin</h1><button data-t="orders">Orders</button><button data-t="requests">Requests</button><button data-t="menu">Menu</button><button class="alt" id="out">Log out</button></header><main id="view"></main></div>
+<script>
+const OS=['new','confirmed','preparing','ready','out_for_delivery','completed','cancelled'],RS=['new','quoted','advance_paid','confirmed','completed','cancelled'];
+const $=s=>document.querySelector(s),Rs=n=>'Rs '+Number(n).toLocaleString('en-PK'),when=s=>new Date(s.replace(' ','T')+'Z').toLocaleString();
+// h() builds elements with textContent only, so customer text can never run as HTML
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(n==='value')e.value=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+let tok=sessionStorage.getItem('cc_admin'),tab='orders',of='',rf='';
+async function api(p,o={}){const r=await fetch('/api'+p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});let d=null;try{d=await r.json()}catch(e){}if(r.status===401&&tok){logout();throw new Error('Please log in again.')}if(!r.ok)throw new Error((d&&d.detail)||'Request failed');return d}
+const show=()=>{$('#login').hidden=!!tok;$('#panel').hidden=!tok;if(tok)render()},logout=()=>{tok=null;sessionStorage.removeItem('cc_admin');show()};
+$('#go').onclick=async()=>{$('#le').textContent='';try{const d=await api('/admin/login',{method:'POST',body:JSON.stringify({username:$('#u').value,password:$('#p').value})});tok=d.token;sessionStorage.setItem('cc_admin',tok);$('#p').value='';show()}catch(e){$('#le').textContent=e.message}};
+$('#p').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});$('#out').onclick=logout;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+const statusSel=(cur,opts,fn)=>h('select',{on:{change:e=>fn(e.target.value).catch(x=>{alert(x.message);render()})}},...opts.map(s=>h('option',{value:s,selected:s===cur},s)));
+const filt=(opts,cur,set)=>h('select',{on:{change:e=>{set(e.target.value);render()}}},h('option',{value:''},'All statuses'),...opts.map(s=>h('option',{value:s,selected:s===cur},s)));
+async function ordersV(){const list=await api('/admin/orders'+(of?'?status='+of:''));
+ return h('div',{},h('div',{class:'row'},h('b',{},'Orders ('+list.length+')'),filt(OS,of,v=>of=v),h('button',{class:'alt',on:{click:render}},'Refresh')),
+ h('table',{},h('tr',{},...['No.','Time','Customer','Details','Items','Total','Status'].map(t=>h('th',{},t))),...list.map(o=>h('tr',{},h('td',{},'#'+o.id),h('td',{},when(o.created_at)),h('td',{},o.name,h('br'),o.phone),
+ h('td',{},o.fulfilment,o.address?h('div',{class:'sm'},o.address):null,o.preferred_time?h('div',{class:'sm'},'Time: '+o.preferred_time):null,o.notes?h('div',{class:'sm'},'Notes: '+o.notes):null),
+ h('td',{},h('pre',{},o.items.map(i=>i.qty+' x '+i.name+(i.options.length?' ('+i.options.join(', ')+')':'')).join('\n'))),h('td',{},Rs(o.subtotal)),
+ h('td',{},statusSel(o.status,OS,s=>api('/admin/orders/'+o.id,{method:'PATCH',body:JSON.stringify({status:s})})))))))}
+async function requestsV(){const list=await api('/admin/requests'+(rf?'?status='+rf:''));
+ return h('div',{},h('div',{class:'row'},h('b',{},'Requests ('+list.length+')'),filt(RS,rf,v=>rf=v),h('button',{class:'alt',on:{click:render}},'Refresh')),
+ h('table',{},h('tr',{},...['No.','Time','Type','Customer','Details','Status'].map(t=>h('th',{},t))),...list.map(r=>h('tr',{},h('td',{},'#'+r.id),h('td',{},when(r.created_at)),h('td',{},r.kind),h('td',{},r.name,h('br'),r.contact),
+ h('td',{},h('pre',{},Object.entries(r.data).filter(e=>e[0]!=='name'&&e[0]!=='phone'&&e[0]!=='contact').map(e=>e[0]+': '+e[1]).join('\n'))),
+ h('td',{},statusSel(r.status,RS,s=>api('/admin/requests/'+r.id,{method:'PATCH',body:JSON.stringify({status:s})})))))))}
+async function menuV(){const m=await api('/admin/menu'),cats=m.categories;
+ const rows=m.items.map(it=>{const nm=h('input',{value:it.name}),pr=h('input',{type:'number',min:0,value:it.price,style:'width:90px'}),av=h('input',{type:'checkbox',checked:it.available}),so=h('input',{type:'checkbox',checked:it.soldOut});
+ return h('tr',{},h('td',{},it.id),h('td',{},nm),h('td',{},(cats.find(c=>c.id===it.category)||{}).name||it.category),h('td',{},pr),h('td',{},av),h('td',{},so),
+ h('td',{},h('button',{on:{click:async()=>{try{await api('/admin/menu/items/'+it.id,{method:'PATCH',body:JSON.stringify({name:nm.value,price:+pr.value,available:av.checked,soldOut:so.checked})});alert('Saved')}catch(e){alert(e.message)}}}},'Save'),' ',
+ h('button',{class:'alt',on:{click:async()=>{if(confirm('Delete '+it.name+'?')){try{await api('/admin/menu/items/'+it.id,{method:'DELETE'});render()}catch(e){alert(e.message)}}}}},'Delete')))});
+ const f={id:h('input',{placeholder:'id, e.g. cake-van-003'}),name:h('input',{placeholder:'Name'}),cat:h('select',{},...cats.map(c=>h('option',{value:c.id},c.name))),price:h('input',{type:'number',min:0,placeholder:'Price (Rs)'}),serving:h('input',{placeholder:'Serving'}),desc:h('input',{placeholder:'Description'}),tags:h('input',{placeholder:'tags: bestseller,eggless,new'}),opts:h('textarea',{placeholder:'Options JSON (optional)'})};
+ const addBtn=h('button',{on:{click:async()=>{try{await api('/admin/menu/items',{method:'POST',body:JSON.stringify({id:f.id.value,name:f.name.value,category:f.cat.value,price:+f.price.value,serving:f.serving.value,description:f.desc.value,tags:f.tags.value.split(',').map(x=>x.trim()).filter(Boolean),options:f.opts.value.trim()?JSON.parse(f.opts.value):[]})});render()}catch(e){alert(e.message)}}}},'Add item');
+ return h('div',{},h('p',{class:'sm'},'Untick Available to hide an item. Tick Sold out to show it greyed out. Changes appear on the website after a refresh.'),
+ h('table',{},h('tr',{},...['ID','Name','Category','Price (Rs)','Available','Sold out','Actions'].map(t=>h('th',{},t))),...rows),h('h3',{},'Add a new item'),h('div',{class:'add'},...Object.values(f),addBtn))}
+const VIEW={orders:ordersV,requests:requestsV,menu:menuV};
+async function render(){document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t===tab?'on':'');const v=$('#view');v.replaceChildren(h('p',{},'Loading...'));try{v.replaceChildren(await VIEW[tab]())}catch(e){v.replaceChildren(h('p',{class:'er'},e.message))}}
+show();
+</script></body></html>
